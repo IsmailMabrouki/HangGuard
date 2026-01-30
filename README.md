@@ -52,22 +52,30 @@ HangGuard is considered successful in Phase 0 if it can:
 
 ```mermaid
 graph LR
-    A[Pull Request Input] --> B[Repository Analysis]
-    B --> C[Diff Parsing]
+    A[PR URL Input] --> B[GitHubDiffFetcher]
+    B --> C[CodeChangeIngestor]
     C --> D[Pattern Detection]
     D --> E[Risk Classification]
-    E --> F[Report Generation]
+    E --> F[Code Snippet Extraction]
+    F --> G[Report Generation]
 
-    B -.-> G[IBM watsonx<br/>Orchestrate]
-    C -.-> G
-    D -.-> G
-    E -.-> G
-    F -.-> G
+    B -.-> H[IBM watsonx<br/>Orchestrate]
+    C -.-> H
+    D -.-> H
+    E -.-> H
+    F -.-> H
+    G -.-> H
 
     style A fill:#e1f5ff
-    style F fill:#d4edda
-    style G fill:#fff3cd
+    style G fill:#d4edda
+    style H fill:#fff3cd
 ```
+
+**Three-Tool Pipeline:**
+
+1. **GitHubDiffFetcher** — Retrieves PR diff from public GitHub (no auth)
+2. **CodeChangeIngestor** — Normalizes diff data for analysis
+3. **HangGuard Agent** — Detects patterns, scores risks, generates report
 
 ---
 
@@ -77,11 +85,13 @@ HangGuard is designed as an **agentic system**, not a simple chatbot or prompt w
 
 **Multi-step reasoning workflow:**
 
-1. **Repository analysis**: Understands project structure, dependencies, and async patterns
-2. **Diff parsing**: Extracts meaningful changes from pull request diffs
+1. **Diff retrieval**: GitHubDiffFetcher fetches PR diff from public GitHub
+2. **Data normalization**: CodeChangeIngestor structures diff for analysis
 3. **Pattern detection**: Identifies async/await usage, blocking calls, and resource management
-4. **Risk classification**: Evaluates severity based on context (critical path vs. utility function)
-5. **Report generation**: Produces actionable recommendations with code snippets and line numbers
+4. **Risk classification**: Evaluates severity (1-10) and confidence (1-10) scores
+5. **Code extraction**: Extracts problematic code snippets with inline annotations
+6. **Explanation**: Describes execution flow and trigger conditions
+7. **Report generation**: Produces actionable recommendations with example fixes
 
 **Agentic characteristics:**
 
@@ -123,12 +133,13 @@ This project is a **proof-of-concept** built to demonstrate agentic AI capabilit
 
 **IN SCOPE:**
 
-- ✅ Analysis of public GitHub repositories
-- ✅ Pull request diff parsing and analysis
+- ✅ Frictionless PR diff retrieval from public GitHub (GitHubDiffFetcher)
+- ✅ Pull request diff parsing and normalization (CodeChangeIngestor)
 - ✅ Async/await pattern detection
 - ✅ Configuration risk identification (timeouts, retries, connection pools)
-- ✅ Risk classification and severity scoring
-- ✅ Human-readable report generation
+- ✅ Severity (1-10) and confidence (1-10) scoring system
+- ✅ Code snippet extraction with inline annotations
+- ✅ Human-readable report generation with execution flow analysis
 
 **OUT OF SCOPE:**
 
