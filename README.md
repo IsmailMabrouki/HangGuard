@@ -149,14 +149,78 @@ This project is a **proof-of-concept** built to demonstrate agentic AI capabilit
 - [x] IBM watsonx Orchestrate identified as core platform
 - [x] Proof-of-concept boundaries agreed (no production deployment)
 
-## Phase 1 Preview (Planned)
+## Phase 1 Status (Current)
 
-- [ ] Architecture design completed
-- [ ] watsonx Orchestrate workflow configured
-- [ ] Async pattern detection logic implemented
-- [ ] Risk classification model defined
-- [ ] Report generation template created
-- [ ] End-to-end demo prepared
+- [x] Architecture design completed
+- [x] watsonx Orchestrate workflow configured
+- [x] Async pattern detection logic implemented
+- [x] Risk classification model defined with severity + confidence scoring
+- [x] Report generation template created with code snippet extraction
+- [x] End-to-end demo prepared
+
+### Phase 1 Enhancements
+
+**✅ Severity + Confidence Scoring System**
+
+- Numeric scoring (1-10) for both severity and confidence
+- Clear guidelines for risk classification
+- Enables prioritization of critical issues
+- Provides transparency in agent reasoning
+
+**✅ Code Snippet Extraction**
+
+- Automatic extraction of problematic code sections
+- Inline annotations highlighting specific issues
+- Preserves context and formatting
+- Includes line number references for easy navigation
+
+---
+
+## Future Work (Out of Scope for Hackathon)
+
+The following enhancements are planned for future iterations but intentionally deferred to maintain hackathon scope:
+
+### Multi-Language Support
+
+- JavaScript/TypeScript async/await patterns
+- Go goroutine and channel deadlock detection
+- Rust async runtime hang detection
+- Java CompletableFuture and thread pool analysis
+
+### Advanced Analysis Features
+
+- Historical pattern database for common hang scenarios
+- Machine learning-based pattern recognition
+- Cross-file dependency analysis
+- Performance impact estimation
+
+### Integration & Deployment
+
+- GitHub Actions integration for automated PR analysis
+- GitLab CI/CD pipeline support
+- Slack/Teams notifications for high-severity findings
+- REST API for programmatic access
+
+### User Experience
+
+- Interactive web UI for report visualization
+- Code diff highlighting in reports
+- Batch analysis for multiple PRs
+- Customizable severity thresholds
+
+### Enterprise Features
+
+- Private repository support with secure authentication
+- Team-specific pattern customization
+- Analytics dashboard with metrics tracking
+- Audit logging and compliance reporting
+
+### Performance & Scalability
+
+- Caching layer for repeated analyses
+- Parallel processing for large codebases
+- Incremental analysis for large diffs
+- Rate limiting and quota management
 
 ---
 

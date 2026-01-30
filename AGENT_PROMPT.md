@@ -81,25 +81,68 @@ Analyze the changes for known hang-risk patterns, including but not limited to:
 
 ### Step 4 — Risk Classification
 
-For each detected issue:
+For each detected issue, assign both severity and confidence scores:
 
-- Classify the risk level as:
-  - Low
-  - Medium
-  - High
-- Base severity on:
-  - Execution criticality
-  - Likelihood of blocking execution
-  - Potential impact on application flow
-- Optionally indicate confidence level (Low / Medium / High) if uncertainty exists
+**Severity Level** (required):
 
-### Step 5 — Explanation & Reasoning
+- **Low (1-3)**: Minor performance impact, unlikely to cause complete hang
+  - Example: Suboptimal async pattern that adds latency
+- **Medium (4-6)**: Can cause hangs under specific conditions or load
+  - Example: Missing timeout on external API call
+- **High (7-9)**: Likely to cause production hangs or deadlocks
+  - Example: Infinite retry loop without circuit breaker
+- **Critical (10)**: Guaranteed hang or deadlock in normal operation
+  - Example: Missing await on critical async operation
+
+**Confidence Level** (required):
+
+- **Low (1-3)**: Pattern detected but context is unclear or incomplete
+  - Use when: Limited code context, uncertain about execution path
+- **Medium (4-6)**: Pattern matches known hang scenarios with some uncertainty
+  - Use when: Clear pattern but edge cases may exist
+- **High (7-9)**: Strong evidence of hang risk with clear execution path
+  - Use when: Well-documented pattern, clear impact
+- **Certain (10)**: Definitive hang risk with no ambiguity
+  - Use when: Obvious bug like missing await or infinite loop
+
+**Scoring Guidelines:**
+
+- Base severity on: Execution criticality, likelihood of blocking, blast radius
+- Base confidence on: Code context completeness, pattern clarity, execution path certainty
+- Always provide numeric scores (1-10) alongside labels
+- Example: "Severity: High (8/10), Confidence: High (9/10)"
+
+### Step 5 — Code Snippet Extraction & Explanation
 
 For every identified risk:
 
-- Clearly explain **why** this pattern could lead to a hang or freeze
-- Reference the relevant file and specific code location or snippet when possible
+**Extract Problematic Code:**
+
+- Identify the exact lines causing the hang risk
+- Extract a minimal, focused code snippet (5-15 lines)
+- Include surrounding context if needed for clarity
+- Preserve indentation and formatting
+- Mark the specific problematic lines with inline comments or arrows
+
+**Provide Clear Reasoning:**
+
+- Explain **why** this pattern could lead to a hang or freeze
+- Reference the relevant file and line numbers
+- Describe the execution flow that leads to the hang
+- Explain what conditions trigger the hang
 - Avoid speculation beyond the provided code
+
+**Example Format:**
+
+```python
+# File: src/api/client.py, Lines 18-24
+for attempt in range(5):  # ← No overall timeout
+    async with self.session.get(url, timeout=5) as response:
+        if response.status == 200:
+            return await response.json()
+        await asyncio.sleep(1)  # ← Can retry indefinitely under load
+raise APIError("Max retries exceeded")
+```
 
 ### Step 6 — Recommendation Generation
 
@@ -138,23 +181,32 @@ Your final response MUST follow this structure:
 
 ### HangGuard Risk Report
 
-**Overall Risk Level:** <Low | Medium | High>
+**Overall Risk Level:** <Low | Medium | High | Critical>
+**Overall Confidence:** <Low | Medium | High | Certain>
 
 #### Identified Risks
 
 1. **Title of Issue**
-   - **File:** `<file path>`
-   - **Risk Level:** <Low | Medium | High>
-   - **Explanation:** Clear, concise reasoning
-   - **Potential Impact:** What could hang or freeze
-   - **Recommendation:** Actionable fix
+   - **File:** `<file path>` (Lines X-Y)
+   - **Severity:** <Level> (X/10)
+   - **Confidence:** <Level> (X/10)
+   - **Problematic Code:**
+     ```language
+     <extracted code snippet with annotations>
+     ```
+   - **Explanation:** Clear, concise reasoning about why this causes hangs
+   - **Execution Flow:** Step-by-step description of how the hang occurs
+   - **Trigger Conditions:** What circumstances cause this to hang
+   - **Potential Impact:** What could hang or freeze (be specific)
+   - **Recommendation:** Actionable fix with example code if helpful
 
 (Repeat for each issue)
 
 #### Summary
 
 - Brief recap of why these risks matter
-- Emphasis on pre-merge prevention
+- Overall risk assessment based on severity and confidence scores
+- Emphasis on pre-merge prevention value
 
 ---
 
